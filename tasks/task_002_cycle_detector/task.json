@@ -1,0 +1,14 @@
+{
+  "task_id": "task_002_cycle_detector",
+  "description": "Fix disconnected component traversal and self-loop detection in dependency graph.",
+  "test_command": "python3 -m unittest discover -s tests -p 'test_*.py'",
+  "protected_paths": [
+    "tests/",
+    "task.json"
+  ],
+  "limits": {
+    "timeout_sec": 10,
+    "memory_mb": 128,
+    "cpu_quota": 0.5
+  }
+}

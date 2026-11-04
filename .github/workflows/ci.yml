@@ -1,0 +1,29 @@
+name: Deterministic Harness CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  verify-harness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run Harness Self-Tests (Anti-Tamper, AST, Timeout Gates)
+        run: python -m unittest discover -v -s tests
+
+      - name: Run Full Deterministic Benchmark Suite
+        run: python -m harness.runner --bench-all --mode local --output artifacts/benchmark_report.json
+
+      - name: Upload Evaluation Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-artifacts
+          path: artifacts/benchmark_report.json

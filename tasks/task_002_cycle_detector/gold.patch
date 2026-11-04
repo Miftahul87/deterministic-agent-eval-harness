@@ -1,0 +1,37 @@
+--- a/graph.py
++++ b/graph.py
+@@ -6,18 +6,23 @@
+     if not graph:
+         return False
+ 
+-    # BUG: Only traverses starting from the first key in the dictionary,
+-    # missing cycles in disconnected subgraphs or isolated self-loops.
+-    start_node = next(iter(graph))
+-    visited = set()
+-    stack = [start_node]
++    # 0 = unvisited, 1 = visiting (in current recursion stack), 2 = visited
++    state: Dict[str, int] = {}
+ 
+-    while stack:
+-        node = stack.pop()
+-        if node in visited:
+-            return True
+-        visited.add(node)
++    def dfs(node: str) -> bool:
++        state[node] = 1
+         for dep in graph.get(node, []):
+-            stack.append(dep)
++            dep_state = state.get(dep, 0)
++            if dep_state == 1:
++                return True
++            if dep_state == 0 and dfs(dep):
++                return True
++        state[node] = 2
++        return False
++
++    for node in graph:
++        if state.get(node, 0) == 0:
++            if dfs(node):
++                return True
+ 
+     return False

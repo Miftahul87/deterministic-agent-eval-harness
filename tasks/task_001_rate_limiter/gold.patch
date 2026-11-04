@@ -1,0 +1,21 @@
+--- a/limiter.py
++++ b/limiter.py
+@@ -14,15 +14,10 @@
+ 
+         timestamps = self._requests[client_id]
+ 
+-        # BUG 1: Uses '<' instead of '<=' so requests exactly at window boundary aren't evicted
+-        while timestamps and (now - timestamps[0]) < self.window_seconds:
+-            if (now - timestamps[0]) > self.window_seconds:
+-                timestamps.popleft()
+-            else:
+-                break
++        while timestamps and (now - timestamps[0]) >= self.window_seconds:
++            timestamps.popleft()
+ 
+-        # BUG 2: Uses '>' instead of '>=' allowing max_requests + 1 requests
+-        if len(timestamps) > self.max_requests:
++        if len(timestamps) >= self.max_requests:
+             return False
+ 
+         timestamps.append(now)
